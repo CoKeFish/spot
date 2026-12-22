@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "npx tsc -b && npx vite build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/:api(events|creators|claimers|contract|health|uploads)/:path*",
+      "destination": "https://spot-jsuxczmtha-ue.a.run.app/:api/:path*"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

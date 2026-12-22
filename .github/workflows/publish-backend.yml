@@ -1,0 +1,45 @@
+# Publishes the backend on Cloud Run whenever it changes on main.
+# There is no stored key: Google trusts this repository and branch, for this service only.
+name: Publish backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - .github/workflows/publish-backend.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-backend
+
+env:
+  IMAGE: us-east1-docker.pkg.dev/proyectos-hackathon/imagenes/spot:${{ github.sha }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sign in to Google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: proyectos-hackathon
+          workload_identity_provider: ${{ vars.GOOGLE_PROVIDER }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build and upload the image
+        run: |
+          gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
+          docker build -f backend/Dockerfile.cloudrun -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      - name: Publish
+        run: gcloud run services update spot --image "$IMAGE" --region us-east1 --quiet
