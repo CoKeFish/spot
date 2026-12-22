@@ -13,7 +13,10 @@ import {
   mapStoredSpotToSpotData,
   upsertClaimedSpot,
 } from "../utils/claimedSpots";
-import { fetchClaimedEventsByClaimer } from "../util/backend";
+import {
+  fetchClaimedEventsByClaimer,
+  fetchContractStats,
+} from "../util/backend";
 import { connectWallet } from "../util/wallet";
 import {
   QrCode,
@@ -188,6 +191,22 @@ const Home: React.FC = () => {
   const { ref: ctaRef, isVisible: ctaVisible } = useScrollReveal();
   const { ref: collectionRef, isVisible: collectionVisible } =
     useScrollReveal();
+
+  // Cifras reales de la portada: las cuenta el contrato
+  const [stats, setStats] = useState<{ events: number; spots: number }>();
+  useEffect(() => {
+    let disposed = false;
+    fetchContractStats()
+      .then((value) => {
+        if (!disposed) setStats(value);
+      })
+      .catch((error: unknown) => {
+        console.warn("No se pudieron leer las cifras del contrato:", error);
+      });
+    return () => {
+      disposed = true;
+    };
+  }, []);
 
   // Scroll al inicio cuando se conecta la wallet
   useEffect(() => {
@@ -368,20 +387,20 @@ const Home: React.FC = () => {
                       Total SPOTs
                     </p>
                     <p className="text-2xl font-headline text-stellar-gold">
-                      2,847
+                      {stats ? stats.spots.toLocaleString("es-CO") : "…"}
                     </p>
                   </div>
 
-                  {/* Floating stat card 2 - Eventos activos */}
+                  {/* Floating stat card 2 - Eventos creados */}
                   <div
                     className="absolute -bottom-4 -right-8 bg-stellar-white/90 backdrop-blur-md border border-stellar-black/10 rounded-xl px-4 py-3 animate-float shadow-lg"
                     style={{ animationDelay: "2s" }}
                   >
                     <p className="text-xs text-stellar-black/60 font-body uppercase tracking-wide">
-                      Eventos activos
+                      Eventos creados
                     </p>
                     <p className="text-2xl font-headline text-stellar-lilac">
-                      42
+                      {stats ? stats.events.toLocaleString("es-CO") : "…"}
                     </p>
                   </div>
 

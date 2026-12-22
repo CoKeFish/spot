@@ -375,6 +375,24 @@ export async function getEventCount({
   return Number(count);
 }
 
+/** SPOTs minted in total, counted by the contract itself. */
+export async function getTotalSpots({
+  rpcUrl,
+  networkPassphrase,
+  contractId,
+  adminSecret,
+}) {
+  const total = await simulateContractCall({
+    rpcUrl,
+    networkPassphrase,
+    signerSecret: adminSecret,
+    contractId,
+    method: "total_supply",
+    args: [],
+  });
+  return Number(total);
+}
+
 export async function getAllEventIds({
   rpcUrl,
   networkPassphrase,

@@ -11,6 +11,7 @@ import {
   revokeCreatorApproval,
   createEvent,
   getAdminAddress,
+  getTotalSpots,
   claimPoap,
   getEventCount,
   getAllEventIds,
@@ -572,6 +573,25 @@ app.get("/contract/event-count", async (_req, res) => {
     res.json({ eventCount });
   } catch (error) {
     await logTx({ action: "get_event_count", status: "error", error: error.message || String(error) });
+    res.status(500).json({ error: error.message || String(error) });
+  }
+});
+
+// Real figures for the cover of the web, read from the contract.
+app.get("/contract/stats", async (_req, res) => {
+  if (isMock) return res.json({ events: 0, spots: 0 });
+
+  const contract = {
+    rpcUrl: RPC_URL,
+    networkPassphrase: NETWORK_PASSPHRASE,
+    contractId: CONTRACT_ID,
+    adminSecret: ADMIN_SECRET,
+  };
+  try {
+    const [events, spots] = await Promise.all([getEventCount(contract), getTotalSpots(contract)]);
+    res.json({ events, spots });
+  } catch (error) {
+    await logTx({ action: "get_stats", status: "error", error: error.message || String(error) });
     res.status(500).json({ error: error.message || String(error) });
   }
 });

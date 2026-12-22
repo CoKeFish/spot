@@ -133,6 +133,13 @@ test("GET /contract/event-count returns mock value", async () => {
   assert.deepEqual(response.body, { eventCount: 0 });
 });
 
+test("GET /contract/stats returns mock figures", async () => {
+  const response = await request(app).get("/contract/stats");
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, { events: 0, spots: 0 });
+});
+
 // --- New unit tests ---
 
 test("POST /creators/approve succeeds with valid payload (mock mode)", async () => {

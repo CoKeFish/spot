@@ -179,6 +179,11 @@ export async function fetchMintedCount(eventId: number) {
   return request<{ mintedCount: number }>(`/events/${eventId}/minted-count`);
 }
 
+/** Figures for the cover, counted by the contract. */
+export async function fetchContractStats() {
+  return request<{ events: number; spots: number }>("/contract/stats");
+}
+
 export interface OnchainEventSummary {
   eventId: number;
   name: string;
