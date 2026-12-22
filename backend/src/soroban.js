@@ -2,9 +2,9 @@ import {
   Address,
   Contract,
   Keypair,
-  SorobanRpc,
   TransactionBuilder,
   nativeToScVal,
+  rpc,
   scValToNative,
   xdr,
 } from "@stellar/stellar-sdk";
@@ -55,7 +55,7 @@ function decodeEventData(scVal) {
   const toU64Number = (val) =>
     val ? Number(val.u64().toString()) : 0;
   const toAddress = (val) =>
-    val ? val.address().toString() : "";
+    val ? Address.fromScVal(val).toString() : "";
 
   return {
     eventId: toU32(data.event_id),
@@ -73,7 +73,7 @@ function decodeEventData(scVal) {
 }
 
 function getServer(rpcUrl) {
-  return new SorobanRpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
+  return new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
 }
 
 async function pollForCompletion(server, hash) {
@@ -101,10 +101,10 @@ async function pollForCompletion(server, hash) {
       throw error;
     }
 
-    if (tx.status === SorobanRpc.Api.GetTransactionStatus.SUCCESS) {
+    if (tx.status === rpc.Api.GetTransactionStatus.SUCCESS) {
       return hash;
     }
-    if (tx.status === SorobanRpc.Api.GetTransactionStatus.FAILED) {
+    if (tx.status === rpc.Api.GetTransactionStatus.FAILED) {
       throw new Error(`Transaction failed: ${formatResultXdr(tx.resultXdr)}`);
     }
 

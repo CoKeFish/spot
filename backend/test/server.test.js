@@ -1,3 +1,4 @@
+import { Keypair } from "@stellar/stellar-sdk";
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -31,7 +32,7 @@ const validPayload = {
 const claimPayload = {
   claimer: "GBDZQGS2ERUGP2Z4DCXUDNBTT73AH7JQ5XEF5AU4HPVY6IC4Q7VSW3B2",
   eventId: 1,
-  payerSecret: "SBK5VSQDTBWV6DFIL4RQFQIEIKV4EIBPNPARZ5FGJP6VWQHUQI4RER7W",
+  payerSecret: Keypair.random().secret(),
 };
 
 test("GET /health returns ok", async () => {

@@ -1,0 +1,7 @@
+setup:
+  - project: spot
+    config: dev
+    path: backend/
+  - project: spot
+    config: dev_frontend
+    path: frontend/
