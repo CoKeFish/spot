@@ -3,7 +3,7 @@
 # <img src="FotoLogo/gifLogo.gif" alt="SPOT Logo" width="300">
 
 # 🌟 SPOT
-## Stellar Proof of Togetherness -> Visit US https://spot-develop.up.railway.app/
+## Stellar Proof of Togetherness -> Visit US https://spot-stellar.vercel.app
 
 **La plataforma descentralizada de NFTs de asistencia construida sobre Stellar Blockchain**
 
@@ -761,7 +761,7 @@ graph TB
 
 - **CI/CD**: GitHub Actions
 - **Testing**: Vitest (frontend), Rust tests (contratos)
-- **Deployment**: Servicios de hosting estándar
+- **Deployment**: web en Vercel y backend en Google Cloud Run; se publican solos con cada cambio en `main`
 - **Monitoring**: Analytics y logging
 
 ---
